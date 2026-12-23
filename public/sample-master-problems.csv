@@ -1,0 +1,14 @@
+Title,URL,Difficulty,Platform,Problem ID,Topics,Source,Notes,Archived
+Two Sum,https://leetcode.com/problems/two-sum/,Easy,LeetCode,1,"Array, Hash Table",Master workbook sample,,False
+Best Time to Buy and Sell Stock,https://leetcode.com/problems/best-time-to-buy-and-sell-stock/,Easy,LeetCode,121,"Array, Dynamic Programming",Master workbook sample,,False
+Trapping Rain Water,https://leetcode.com/problems/trapping-rain-water/,Hard,LeetCode,42,"Array, Two Pointers, Dynamic Programming, Stack, Monotonic Stack",Master workbook sample,,False
+Minimum Number of Taps to Open to Water a Garden,https://leetcode.com/problems/minimum-number-of-taps-to-open-to-water-a-garden/,Hard,LeetCode,1326,"Array, Dynamic Programming, Greedy",Master workbook sample,,False
+Predict the Winner,https://leetcode.com/problems/predict-the-winner/,Medium,LeetCode,486,"Array, Math, Dynamic Programming, Recursion, Minimax, Game Theory, Zero-Sum Game",Master workbook sample,,False
+Merge Intervals,https://leetcode.com/problems/merge-intervals/,Medium,LeetCode,56,"Array, Sorting, Quicksort",Master workbook sample,,False
+Insert Delete GetRandom O(1),https://leetcode.com/problems/insert-delete-getrandom-o1/,Medium,LeetCode,380,"Array, Hash Table, Math, Design, Randomized",Master workbook sample,,False
+3Sum,https://leetcode.com/problems/3sum/,Medium,LeetCode,15,"Array, Two Pointers, Sorting",Master workbook sample,,False
+Number of Islands,https://leetcode.com/problems/number-of-islands/,Medium,LeetCode,200,"Array, Depth-First Search, Breadth-First Search, Union-Find, Matrix",Master workbook sample,,False
+Kth Largest Element in an Array,https://leetcode.com/problems/kth-largest-element-in-an-array/,Medium,LeetCode,215,"Array, Divide and Conquer, Sorting, Heap (Priority Queue), Quickselect",Master workbook sample,,False
+Next Permutation,https://leetcode.com/problems/next-permutation/,Medium,LeetCode,31,"Array, Two Pointers",Master workbook sample,,False
+Spiral Matrix,https://leetcode.com/problems/spiral-matrix/,Medium,LeetCode,54,"Array, Matrix, Simulation",Master workbook sample,,False
+Container With Most Water,https://leetcode.com/problems/container-with-most-water/,Medium,LeetCode,11,"Array, Two Pointers, Greedy",Master workbook sample,,False

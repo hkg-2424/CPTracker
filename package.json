@@ -1,0 +1,38 @@
+{
+  "name": "cp-training-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "test:concurrency": "node tests/postgres-concurrency.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.108.0",
+    "lucide-react": "^0.577.0",
+    "next": "16.5.3",
+    "papaparse": "^5.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "read-excel-file": "^9.3.32",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@playwright/test": "^1.59.0",
+    "@types/node": "^22",
+    "@types/papaparse": "^5.5.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.5.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.0"
+  }
+}

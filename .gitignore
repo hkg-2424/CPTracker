@@ -1,0 +1,12 @@
+/node_modules/
+/.next/
+/out/
+/playwright-report/
+/test-results/
+/.vercel/
+/.tracker-postgres-test/
+/debug.log
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
