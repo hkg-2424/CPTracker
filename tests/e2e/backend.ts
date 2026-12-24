@@ -11,6 +11,8 @@ const signatures: Record<string, string[]> = {
   save_problem: ['p_input', 'p_problem'], schedule_revisit: ['p_problem', 'p_date'],
   complete_revisit: ['p_problem', 'p_scheduled', 'p_details', 'p_next'],
   tracker_statistics: [], save_tracker_settings: ['p_timezone', 'p_theme'],
+  list_topic_tracks: [], get_topic_track: ['p_track'], record_topic_practice: ['p_track', 'p_question', 'p_status'],
+  shared_workbook_status: [], use_shared_workbook: [],
 };
 
 const user = { id: owner, email: 'learner@example.test', aud: 'authenticated', role: 'authenticated',
@@ -46,7 +48,7 @@ async function main() {
     try {
       if (url.pathname === '/health') { json(response, { ok: true }); return; }
       if (url.pathname === '/__reset' && request.method === 'POST') {
-        await db.exec('reset role; truncate public.problems, public.tracker_settings, public.daily_sessions cascade;');
+        await db.exec('reset role; truncate public.problems, public.tracker_settings, public.daily_sessions, public.topic_practice_progress, public.workbook_accounts cascade;');
         await asUser(db);
         if (url.searchParams.has('seed')) await seed(db);
         json(response, { ok: true });
@@ -77,7 +79,7 @@ async function main() {
         json(response, rows[0].result ?? null);
         return;
       }
-      if (['problems', 'problem_library', 'daily_results', 'daily_sessions', 'problem_attempts', 'revisit_history'].includes(name)) {
+      if (['problem_catalog', 'problem_library', 'daily_results', 'daily_sessions', 'problem_attempts', 'revisit_log'].includes(name)) {
         const safeColumns = ['id', 'local_date', 'problem_id', 'completed_at'];
         const values: string[] = [];
         const conditions: string[] = [];
@@ -93,14 +95,11 @@ async function main() {
           const [column, direction] = value.split('.');
           return safeColumns.includes(column) ? ['r.' + column + (direction === 'desc' ? ' desc' : ' asc')] : [];
         });
-        const selected = name === 'revisit_history'
-          ? "r.*, jsonb_build_object('title',(select p.title from public.problems p where p.id=r.problem_id)) as problems"
-          : 'r.*';
         const where = conditions.length ? ' where ' + conditions.join(' and ') : '';
         const range = request.headers.range?.match(/^(\d+)-(\d+)$/);
         const offset = Number(url.searchParams.get('offset') ?? range?.[1] ?? 0);
         const limit = Number(url.searchParams.get('limit') ?? (range ? Number(range[2]) - Number(range[1]) + 1 : 500));
-        const { rows } = await db.query<{ result: unknown }>('select to_jsonb(entry) as result from (select ' + selected + ' from public.' + name + ' r' + where +
+        const { rows } = await db.query<{ result: unknown }>('select to_jsonb(entry) as result from (select r.* from public.' + name + ' r' + where +
           (order.length ? ' order by ' + order.join(',') : '') + ' limit ' + Math.max(0, limit) + ' offset ' + Math.max(0, offset) + ') entry', values);
         if (request.headers.prefer?.includes('count=exact')) {
           const count = await db.query<{ count: number }>('select count(*)::integer as count from public.' + name + ' r' + where, values);

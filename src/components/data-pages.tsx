@@ -6,6 +6,7 @@ import { useMemo, useRef, useState } from 'react';
 import { allMetadata, download, errorMessage, rpc } from '@/lib/api';
 import { previewSpreadsheet, problemCsv, readSpreadsheet } from '@/lib/spreadsheet';
 import { useTracker } from './state';
+import { SharedWorkbook } from './shared-workbook';
 import { DifficultyBadge, Empty, Loading, Notice, PageHeader, Pagination } from './ui';
 
 type Result = { added: number; updated: number; skipped: number; rejected: { row: string; message: string }[] };
@@ -33,7 +34,7 @@ export function ImportPage() {
   const rows = preview.rows;
   const duplicates = rows.filter(row => row.duplicate);
   const invalid = rows.filter(row => row.issue);
-  const eligible = rows.filter(row => row.problem && row.duplicate !== 'file');
+  const eligible = rows.filter(row => row.problem && row.duplicate !== 'file' && row.duplicate !== 'shared');
   const missing = rows.filter(row => row.missing);
   const displayed = filter === 'duplicates' ? duplicates : filter === 'invalid' ? invalid : filter === 'missing' ? missing : rows;
   const parseBlocked = sheets.some(sheet => selected.includes(sheet.name) && sheet.parseIssues?.length);
@@ -63,7 +64,7 @@ export function ImportPage() {
 
   async function performImport() {
     if (parseBlocked || !eligible.length) return;
-    const summary: Result = { added: 0, updated: 0, skipped: rows.filter(row => row.duplicate === 'file').length, rejected: [] };
+    const summary: Result = { added: 0, updated: 0, skipped: rows.filter(row => row.duplicate === 'file' || row.duplicate === 'shared').length, rejected: [] };
     setProcessed(0);
     setResult(undefined);
     const passed = await run(async () => {
@@ -92,6 +93,7 @@ export function ImportPage() {
       <a className="button secondary" href="/problem-template.csv" download><ArrowDownToLine size={17} /> Download template</a>
       <button className="button secondary" onClick={() => showDialog({ kind: 'problem' })}><Plus size={17} /> Add manually</button>
     </PageHeader>
+    {!fileName && <SharedWorkbook />}
     <section className="panel data-panel">
       <div className={'drop-zone ' + (over ? 'drag-over' : '')}
         onDragOver={event => { event.preventDefault(); if (!busy && !reading) setOver(true); }}
@@ -142,6 +144,7 @@ export function ImportPage() {
         <tbody>{displayed.slice(page * 20, (page + 1) * 20).map(row => <tr key={row.row}>
           <td>{row.row}</td><td>{row.title || '—'}</td><td>{row.problem ? <DifficultyBadge difficulty={row.problem.difficulty} /> : '—'}</td>
           <td className={row.issue ? 'error-text' : ''}>{row.issue || (row.duplicate === 'file' ? 'Duplicate in file' : row.duplicate === 'manual' ? 'Manual metadata kept'
+            : row.duplicate === 'shared' ? 'Already in shared workbook'
             : row.duplicate === 'existing' ? policy === 'merge' ? 'Existing · update if changed' : 'Existing · skip' : 'Add')}</td>
         </tr>)}</tbody>
       </table></div>}
@@ -209,7 +212,7 @@ export function Settings() {
         <button className="button secondary" disabled={busy} onClick={() => void run(async () => {
           download('practice-log-problems.csv', problemCsv(await allMetadata()), 'text/csv;charset=utf-8');
         }, 'CSV exported.', false)}><ArrowDownToLine size={17} /> Export CSV</button></div>
-      <div className="data-action"><div><h3>Full tracker backup</h3><p>Includes progress, sessions, replacements, personal notes, attempts, and revisits.</p></div>
+      <div className="data-action"><div><h3>Full tracker backup</h3><p>Includes daily history, topic practice progress, personal notes, attempts, and revisits.</p></div>
         <button className="button secondary" disabled={busy} onClick={() => void run(async () => {
           const data = await rpc('export_tracker_backup');
           download('practice-log-' + account.date + '.json', JSON.stringify(data, null, 2), 'application/json');

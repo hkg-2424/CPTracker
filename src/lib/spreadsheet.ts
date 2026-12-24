@@ -17,13 +17,13 @@ const aliases: Record<string, string[]> = {
 };
 
 type Sheet = { name: string; rows: string[][]; parseIssues?: string[] };
-type Match = Pick<ProblemInput, 'canonical_url' | 'external_id' | 'platform'> & { id: string; manual_metadata: boolean };
+type Match = Pick<ProblemInput, 'canonical_url' | 'external_id' | 'platform'> & { id: string; manual_metadata: boolean; workbook_slot?: number | null };
 export type PreviewRow = {
   row: string;
   title: string;
   problem?: ProblemInput;
   issue?: string;
-  duplicate?: 'file' | 'existing' | 'manual';
+  duplicate?: 'file' | 'existing' | 'manual' | 'shared';
   missing?: boolean;
 };
 
@@ -119,7 +119,8 @@ export function previewSpreadsheet(sheets: Sheet[], existing: Match[], useRating
           const originalKey = platformKey(matched);
           if (originalKey) seenIds.add(originalKey);
         }
-        rows.push({ ...info, problem, duplicate: matched ? matched.manual_metadata ? 'manual' : 'existing' : undefined });
+        const matchType = matched?.workbook_slot != null ? 'shared' : matched?.manual_metadata ? 'manual' : matched ? 'existing' : undefined;
+        rows.push({ ...info, problem, duplicate: matchType });
       }
     });
   }

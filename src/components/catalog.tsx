@@ -7,6 +7,7 @@ import { client, getToday, rpc } from '@/lib/api';
 import { formatDate } from '@/lib/dates';
 import { difficulties, type Problem, type Review } from '@/lib/types';
 import { useRemote, useTracker } from './state';
+import { SharedWorkbook } from './shared-workbook';
 import { DifficultyBadge, Empty, Loading, Notice, OpenProblem, PageHeader, Pagination } from './ui';
 
 type Mode = 'library' | 'backlog' | 'revisit' | 'extra';
@@ -27,6 +28,7 @@ export function Catalog({ mode }: { mode: Exclude<Mode, 'extra'> }) {
       {mode === 'library' && <><Link className="button secondary" href="/import">Import problems</Link>
         <button className="button primary" onClick={() => showDialog({ kind: 'problem' })}><Plus size={17} /> Add problem</button></>}
     </PageHeader>
+    {mode === 'library' && <SharedWorkbook />}
     {mode === 'revisit' && <nav className="tabs" aria-label="Revisit views">
       <button className={!reviews ? 'selected' : ''} aria-pressed={!reviews} onClick={() => setReviews(false)}>Scheduled</button>
       <button className={reviews ? 'selected' : ''} aria-pressed={reviews} onClick={() => setReviews(true)}>Completed history</button>
@@ -159,7 +161,7 @@ function ReviewList() {
   const { revision } = useTracker();
   const [page, setPage] = useState(0);
   const load = useCallback(async () => {
-    const { data, count, error } = await client().from('revisit_history').select('*, problems(title)', { count: 'exact' })
+    const { data, count, error } = await client().from('revisit_log').select('*', { count: 'exact' })
       .order('completed_at', { ascending: false }).order('id').range(page * 20, (page + 1) * 20 - 1);
     if (error) throw new Error(error.message);
     return { reviews: data as Review[], count: count ?? 0 };
@@ -171,7 +173,7 @@ function ReviewList() {
     {remote.loading && <Loading />}
     {!remote.loading && remote.data?.reviews.length === 0 && <Empty title="No completed revisits" icon={<RotateCcw size={23} />}>Your review notes will appear here.</Empty>}
     {remote.data?.reviews.map(review => <article key={review.id} className="library-row">
-      <div className="library-row-main"><h3>{review.problems?.title ?? 'Problem'}</h3>
+      <div className="library-row-main"><h3>{review.problem_title}</h3>
         <p className="muted">Reviewed {formatDate(review.local_date)} · Scheduled {formatDate(review.scheduled_date)}{review.next_date && ' · Next ' + formatDate(review.next_date)}</p>
         <div className="tag-list">
           {review.independent !== null && <span className="chip">Independent solve · {review.independent ? 'Yes' : 'No'}</span>}

@@ -19,6 +19,7 @@ export interface ProblemInput {
 
 export interface Problem extends ProblemInput {
   id: string;
+  workbook_slot?: number | null;
   archived: boolean;
   manual_metadata: boolean;
   created_at: string;
@@ -102,7 +103,7 @@ export interface Review {
   forgotten: string | null;
   observations: string | null;
   next_date: string | null;
-  problems: { title: string } | null;
+  problem_title: string;
 }
 
 export interface Statistics {
@@ -122,5 +123,5 @@ export interface Statistics {
   quality: { average_minutes: number | null; independent: number | null; editorial: number | null };
 }
 
-export const pageNames = ['today', 'library', 'backlog', 'revisit', 'history', 'statistics', 'import', 'settings'] as const;
+export const pageNames = ['today', 'topic-practice', 'library', 'backlog', 'revisit', 'history', 'statistics', 'import', 'settings'] as const;
 export type PageName = typeof pageNames[number];

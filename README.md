@@ -40,6 +40,12 @@ You need Node.js 22+, npm, and either a Supabase Free project or the local Supab
 
 ## Import the master sheet
 
+For the supplied workbook, open **Problem Library** and select **Use shared workbook**. Every linked account uses the same catalog of 2,697 questions. Linking fills open slots in today's set and keeps existing assignments. Private problems, metadata edits, notes, and history stay with the account. Matching imports can reuse shared metadata and retain their original IDs.
+
+The shared catalog uses permanent slots. Each account packs 16 questions per 32-bit word, with one bit for solved and one for an active revisit. The original 2,697 entries fit in 169 words. The tracker records revisit dates, attempts, and historical assignments separately. Only questions used by an account need a personal reference. New workbook entries should be appended in a later migration without renumbering old slots.
+
+To use your own spreadsheet or add questions beyond the shared workbook, use **Import Problems**.
+
 1. Open **Import Problems** and select `Master_CP_DSA_Sheet.xlsx` or drop it onto the upload area. You can also try the [sample CSV](public/sample-master-problems.csv), which contains real problem rows from the supplied workbook. The app also provides a [blank CSV template](public/problem-template.csv).
 2. Inspect the preview, choose the worksheets you want, and review invalid or duplicate rows. Use full problem URLs in URL cells. Excel `HYPERLINK` formulas with literal HTTP(S) targets are also supported. Unrated entries, malformed links, and summary sheets appear in the preview or worksheet messages.
 3. Difficulty labels accept Easy/E, Medium/M, and Hard/H. The optional numeric mapping uses Easy up to 1200 and Medium up to 1800 for Codeforces, Easy below 800 and Medium below 1600 for AtCoder, and Easy below 1200 and Medium below 1800 for CodeChef. Higher ratings within the supported platform ranges map to Hard. The preview displays these classifications before import.
@@ -50,7 +56,20 @@ You need Node.js 22+, npm, and either a Supabase Free project or the local Supab
 
 Use **Mark solved** on the daily card to fulfill its slot. Changes from the library or backlog update global status. Completing a revisit adds a review record with its own date and notes. Use **Log solve details** when you want to record time, method, or a takeaway.
 
-**Settings → Export and recovery** offers a metadata CSV and a full JSON backup. To recover a JSON backup, sign into an empty tracker account, choose the file, and confirm the restore. The restore runs in a single transaction, remaps internal IDs to the destination account, and preserves relationships. It rejects recovery over existing library entries or practice history. Calendar completion rate uses recorded sessions as its denominator. The calendar also shows missed days with no session between your first session and today.
+**Settings → Export and recovery** offers a metadata CSV and a full JSON backup. To recover a JSON backup, sign into an empty tracker account, choose the file, and confirm the restore. The restore runs in a single transaction, remaps internal IDs to the destination account, and preserves relationships. It rejects recovery over existing library entries or practice history. Topic Practice progress is included. Calendar completion rate uses recorded sessions as its denominator. The calendar also shows missed days with no session between your first session and today.
+
+## Topic Practice
+
+**Topic Practice** has **54 questions** across four tracks. The seeded catalog links to the original problem pages. Difficulty labels describe the progression within each track. [CSES Problem Set](https://cses.fi/problemset/) · [USACO Guide](https://usaco.guide/)
+
+| Track | Questions | Workbook | CSES | USACO Guide |
+| --- | ---: | ---: | ---: | ---: |
+| Binary Search | 18 | 10 | 4 | 4 |
+| Graphs | 12 | 6 | 4 | 2 |
+| Dynamic Programming | 12 | 6 | 4 | 2 |
+| Trees | 12 | 6 | 4 | 2 |
+
+Select a track and use **Continue** to jump to its first unfinished question in section order. Record an attempt or a solve in that track. Each final problem unlocks after you solve the rest of its track, and its topic cues are hidden on the challenge card. Track progress is private to your account and uses its own records. Apply the pending Topic Practice migrations with `supabase db push` before launching this version on an existing Supabase project.
 
 ## Verification
 

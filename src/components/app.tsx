@@ -4,7 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ArrowDownToLine, BarChart3, CalendarDays, ChevronRight, CodeXml, Layers3, LayoutDashboard, LibraryBig,
+  ArrowDownToLine, BarChart3, BookOpen, CalendarDays, ChevronRight, CodeXml, Layers3, LayoutDashboard, LibraryBig,
   LogOut, Menu, Moon, RotateCcw, Settings2, Sun, X,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -14,6 +14,7 @@ import { pageNames, type Context, type PageName } from '@/lib/types';
 import { Auth } from './auth';
 import { Dialogs } from './problem-dialogs';
 import { Today } from './today';
+import { TopicPractice } from './topic-practice';
 import { Catalog } from './catalog';
 import { History, StatisticsPage } from './reports';
 import { ImportPage, Settings } from './data-pages';
@@ -22,6 +23,7 @@ import { Loading, Notice } from './ui';
 
 const navigation = [
   { id: 'today', label: 'Today', icon: LayoutDashboard },
+  { id: 'topic-practice', label: 'Topic Practice', icon: BookOpen },
   { id: 'library', label: 'Problem Library', icon: LibraryBig },
   { id: 'backlog', label: 'Backlog', icon: Layers3 },
   { id: 'revisit', label: 'Revisit', icon: RotateCcw },
@@ -144,11 +146,11 @@ function Workspace({ session }: { session: Session }) {
       </Link>
       <nav aria-label="Main navigation">
         <div className="nav-label">Practice</div>
-        {navigation.slice(0, 6).map(({ id, label, icon: Icon }) =>
+        {navigation.slice(0, 7).map(({ id, label, icon: Icon }) =>
           <Link key={id} href={id === 'today' ? '/' : '/' + id} className={page === id ? 'selected' : ''}
             aria-current={page === id ? 'page' : undefined} onClick={() => setMenu(false)}><Icon size={18} />{label}</Link>)}
         <div className="nav-label tools-label">Workspace</div>
-        {navigation.slice(6).map(({ id, label, icon: Icon }) =>
+        {navigation.slice(7).map(({ id, label, icon: Icon }) =>
           <Link key={id} href={'/' + id} className={page === id ? 'selected' : ''}
             aria-current={page === id ? 'page' : undefined} onClick={() => setMenu(false)}><Icon size={18} />{label}</Link>)}
       </nav>
@@ -177,6 +179,7 @@ function Workspace({ session }: { session: Session }) {
         {!account && !initialError && <Loading text="Loading your workspace…" />}
         {account && <TrackerProvider value={{ account, revision, busy, run, showDialog: request => { report('', 'success'); setDialog(request); } }}>
           {page === 'today' && <Today />}
+          {page === 'topic-practice' && <TopicPractice />}
           {(page === 'library' || page === 'backlog' || page === 'revisit') && <Catalog key={page} mode={page} />}
           {page === 'history' && <History />}
           {page === 'statistics' && <StatisticsPage />}

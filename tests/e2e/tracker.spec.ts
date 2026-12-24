@@ -104,3 +104,57 @@ test('preview the full multi-worksheet XLSX in the browser', async ({ page, requ
   await expect(page.getByText('Worksheets (9/9 selected)')).toBeVisible();
   await expect(page.getByRole('button', { name: /Import \d+ valid rows/ })).toBeEnabled();
 });
+
+test('continue the Binary Search track, save progress and preserve the daily quota', async ({ page, request }) => {
+  await prepare(request, true);
+  await login(page);
+  const assigned = await page.locator('.practice-card .title-button').allTextContents();
+  await page.getByRole('link', { name: 'Topic Practice' }).click();
+  await expect(page.getByText('0 of 18 questions solved')).toBeVisible();
+  await expect(page.getByText('Final problem locked')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  const first = page.getByRole('article', { name: 'Binary Search', exact: true });
+  await expect(first).toBeFocused();
+  await first.getByRole('button', { name: 'Mark attempted' }).click();
+  await expect(first.getByText('Attempted', { exact: true })).toBeVisible();
+  await first.getByRole('button', { name: 'Mark solved' }).click();
+  await expect(page.getByText('1 of 18 questions solved')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('1 of 18 questions solved')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('article', { name: 'Search Insert Position' })).toBeFocused();
+
+  const picker = page.getByRole('navigation', { name: 'Practice tracks' });
+  for (const [track, firstQuestion] of [
+    ['Graphs', 'Number of Islands'],
+    ['Dynamic Programming', 'Climbing Stairs'],
+    ['Trees', 'Maximum Depth of Binary Tree'],
+  ]) {
+    const link = picker.getByRole('link', { name: new RegExp('^' + track) });
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByText('0 of 12 questions solved')).toBeVisible();
+    await expect(page.getByText('Final problem locked')).toBeVisible();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByRole('article', { name: firstQuestion })).toBeFocused();
+  }
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Trees', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Today', exact: true }).click();
+  await expect(page.locator('.quota-number')).toHaveText('0 / 5');
+  await expect(page.locator('.practice-card .title-button')).toHaveText(assigned);
+});
+
+test('link the shared workbook and fill today without uploading a file', async ({ page, request }) => {
+  await prepare(request);
+  await login(page);
+  await page.getByRole('link', { name: 'Problem Library', exact: true }).click();
+  const workbook = page.getByRole('region', { name: 'Shared workbook' });
+  await workbook.getByRole('button', { name: 'Use shared workbook' }).click();
+  await expect(workbook.getByText('Linked', { exact: true })).toBeVisible();
+  await expect(page.getByText('2697 problems')).toBeVisible();
+  await page.getByRole('link', { name: 'Today', exact: true }).click();
+  await expect(page.locator('.practice-card .title-button')).toHaveCount(5);
+  await page.getByRole('region', { name: 'Easy challenge', exact: true }).getByRole('button', { name: 'Mark solved', exact: true }).click();
+  await expect(page.locator('.quota-number')).toHaveText('1 / 5');
+});

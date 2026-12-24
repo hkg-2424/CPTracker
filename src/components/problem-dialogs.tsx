@@ -127,10 +127,10 @@ function ProblemDetails({ problem, close, error }: { problem: Problem; close: ()
     {error}
     <div className="dialog-actions">
       <button className="button secondary" disabled={busy} onClick={archive}><Archive size={15} />{current.archived ? 'Restore' : 'Archive'}</button>
-      <button className="button danger-outline" onClick={() => showDialog({ kind: 'confirm', title: 'Delete this problem?',
+      {current.workbook_slot == null && <button className="button danger-outline" onClick={() => showDialog({ kind: 'confirm', title: 'Delete this problem?',
         text: 'Remove “' + current.title + '” from your library. Problems with practice history or notes can be archived.',
         label: 'Delete problem', dangerous: true, action: () => rpc('delete_problem', { p_problem: current.id }), success: 'Problem deleted.',
-      })}><Trash2 size={15} /> Delete</button>
+      })}><Trash2 size={15} /> Delete</button>}
     </div>
   </Modal>;
 }

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { Context, Problem, SessionDetail } from './types';
+import type { Context, Problem, ProblemInput, SessionDetail } from './types';
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -26,15 +26,15 @@ export async function getToday(fill = false) {
 }
 
 export async function allMetadata() {
-  const problems: Problem[] = [];
+  const problems: (ProblemInput & Pick<Problem, 'id' | 'manual_metadata' | 'workbook_slot'>)[] = [];
   let after: string | undefined;
   while (true) {
-    let query = client().from('problems').select('*').order('id').limit(500);
+    let query = client().from('problem_catalog').select('*').order('id').limit(500);
     if (after) query = query.gt('id', after);
     const { data, error } = await query;
     if (error) throw new Error(error.message);
     if (!data?.length) return problems;
-    problems.push(...data as Problem[]);
+    problems.push(...data as typeof problems);
     if (data.length < 500) return problems;
     after = data.at(-1)?.id;
   }

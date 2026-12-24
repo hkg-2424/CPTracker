@@ -182,6 +182,33 @@ code { font-family: Consolas, monospace; font-size: .9em; overflow-wrap: anywher
 .task-status.solved { color: var(--easy); }
 .task-status.attempted { color: var(--medium); }
 .task-status.deferred, .chip.overdue { color: var(--hard); }
+.topic-track { display: grid; gap: 13px; }
+.topic-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 8px; margin-bottom: 13px; }
+.topic-picker a { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; color: var(--text); background: var(--panel); text-decoration: none; }
+.topic-picker small { color: var(--muted); }
+.topic-picker a[aria-current] { border-color: var(--strong-border); color: var(--accent); background: var(--accent-wash); }
+.topic-picker a:hover { border-color: var(--accent); }
+.topic-overview { padding: 21px; border-color: var(--strong-border); background: linear-gradient(120deg, var(--panel), var(--accent-wash)); }
+.topic-overview-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.topic-overview-top > div { flex: 1 1 210px; }
+.topic-overview-top h2 { font-size: 1.45rem; }
+.topic-overview-top p { margin-top: 4px; }
+.topic-progress { display: grid; gap: 7px; margin-top: 16px; color: var(--muted); font-size: .85rem; }
+.topic-progress progress { color: var(--accent); }
+.topic-progress small { color: var(--quiet); font-size: .82rem; }
+.topic-section > summary { display: flex; align-items: center; gap: 11px; padding: 14px 16px; list-style: none; }
+.topic-section > summary::-webkit-details-marker { display: none; }
+.topic-section > summary > span:first-child { flex: 1; min-width: 0; }
+.topic-section > summary small { display: block; margin-top: 3px; color: var(--muted); font-size: .82rem; font-weight: 400; }
+.topic-section > summary svg { color: var(--quiet); }
+.topic-section[open] > summary svg { transform: rotate(180deg); }
+.topic-section-count { color: var(--muted); font-size: .83rem; }
+.topic-question-list { display: grid; gap: 5px; padding: 0 11px 11px; }
+.topic-question { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border: 1px solid transparent; border-top-color: var(--border); border-radius: 8px; }
+.topic-question.next-question { border-color: var(--strong-border); background: color-mix(in srgb, var(--accent-wash) 38%, var(--panel)); }
+.topic-question:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topic-question-info { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.topic-locked p { margin-top: 3px; font-size: .84rem; }
 .extra-panel, .log-panel { padding: 14px; }
 .extra-heading { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
 .extra-heading > div { flex: 1; }
@@ -319,6 +346,8 @@ th { color: var(--muted); font-weight: 650; }
 .preview-counts span { color: var(--quiet); font-size: .78rem; }
 .data-action { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border); }
 .data-panel .form-grid { margin-bottom: 8px; }
+.shared-workbook.data-action { flex-direction: row; align-items: center; flex-wrap: wrap; padding: 14px; }
+.shared-workbook > div { flex: 1 1 185px; }
 
 @media (max-width: 1120px) {
   .shell { --sidebar-width: 207px; }
